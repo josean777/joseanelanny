@@ -437,7 +437,7 @@
 
     // COUNTER
     function updateCounter() {
-      const start = new Date('2023-04-15T00:00:00');
+      const start = new Date('2024-04-15T00:00:00');
       const diff = Date.now() - start;
       document.getElementById('cnt-d').textContent = Math.floor(diff/86400000).toLocaleString('pt-BR');
       document.getElementById('cnt-h').textContent = Math.floor((diff%86400000)/3600000);
