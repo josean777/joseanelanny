@@ -448,21 +448,29 @@
     // YOUTUBE LYRICS PLAYER
     let ytP=null, playing=false;
     const lyrics=[
-      {en:"Wise men say, only fools rush in",pt:"Os sábios dizem: só tolos se apressam"},
-      {en:"But I can't help falling in love with you",pt:"Mas não consigo evitar me apaixonar por você"},
-      {en:"Shall I stay? Would it be a sin?",pt:"Devo ficar? Seria um pecado?"},
-      {en:"If I can't help falling in love with you",pt:"Se eu não consigo evitar me apaixonar por você"},
-      {en:"Like a river flows, surely to the sea",pt:"Como um rio flui, certamente para o mar"},
-      {en:"Darling, so it goes — some things are meant to be",pt:"Querida, assim é — algumas coisas são para ser"},
-      {en:"Take my hand, take my whole life too",pt:"Pegue minha mão, pegue toda a minha vida também"},
-      {en:"For I can't help falling in love with you",pt:"Pois não consigo evitar me apaixonar por você"},
+      {t:0,  en:"Wise men say, only fools rush in",               pt:"Os sábios dizem: só tolos se apressam"},
+      {t:8,  en:"But I can't help falling in love with you",       pt:"Mas não consigo evitar me apaixonar por você"},
+      {t:14, en:"Shall I stay? Would it be a sin?",                pt:"Devo ficar? Seria um pecado?"},
+      {t:20, en:"If I can't help falling in love with you",        pt:"Se eu não consigo evitar me apaixonar por você"},
+      {t:28, en:"Like a river flows, surely to the sea",           pt:"Como um rio flui, certamente para o mar"},
+      {t:34, en:"Darling, so it goes — some things are meant to be",pt:"Querida, assim é — algumas coisas são para ser"},
+      {t:40, en:"Take my hand, take my whole life too",            pt:"Pegue minha mão, pegue toda a minha vida também"},
+      {t:46, en:"For I can't help falling in love with you",       pt:"Pois não consigo evitar me apaixonar por você"},
     ];
-    let li=0, lInt=null;
+    let lInt=null, currentLi=-1;
 
-    function cycleLyric() {
-      const en=document.getElementById('lyr-en'), pt=document.getElementById('lyr-pt');
-      en.style.opacity=pt.style.opacity='0';
-      setTimeout(()=>{ li=(li+1)%lyrics.length; en.textContent=lyrics[li].en; pt.textContent=lyrics[li].pt; en.style.transition=pt.style.transition='opacity .5s'; en.style.opacity=pt.style.opacity='1'; }, 500);
+    function syncLyrics() {
+      if(!ytP||typeof ytP.getCurrentTime!=='function') return;
+      const t=ytP.getCurrentTime();
+      let idx=0;
+      for(let i=0;i<lyrics.length;i++){ if(t>=lyrics[i].t) idx=i; }
+      if(idx!==currentLi){
+        currentLi=idx;
+        const en=document.getElementById('lyr-en'), pt=document.getElementById('lyr-pt');
+        en.style.transition=pt.style.transition='none';
+        en.style.opacity=pt.style.opacity='0';
+        setTimeout(()=>{ en.textContent=lyrics[idx].en; pt.textContent=lyrics[idx].pt; en.style.transition=pt.style.transition='opacity .5s'; en.style.opacity=pt.style.opacity='1'; }, 300);
+      }
     }
 
     window.onYouTubeIframeAPIReady = function() {
@@ -483,8 +491,8 @@
       if(!ytP||typeof ytP.playVideo!=='function'){ alert('Player carregando, aguarde um momento.'); return; }
       playing=!playing;
       playing ? ytP.playVideo() : ytP.pauseVideo();
-      if(playing){ document.getElementById('lyrics-panel').classList.add('visible'); lInt=setInterval(cycleLyric,5000); }
-      else { document.getElementById('lyrics-panel').classList.remove('visible'); clearInterval(lInt); }
+      if(playing){ document.getElementById('lyrics-panel').classList.add('visible'); currentLi=-1; lInt=setInterval(syncLyrics,500); }
+      else { document.getElementById('lyrics-panel').classList.remove('visible'); clearInterval(lInt); currentLi=-1; }
       updBtn();
     });
 
